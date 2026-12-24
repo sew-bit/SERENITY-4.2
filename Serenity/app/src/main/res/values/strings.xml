@@ -277,8 +277,6 @@
     <string name="row_auto_time">Automatic time</string>
     <string name="row_usb_debugging">USB debugging</string>
     <string name="row_wireless_debugging">Wireless debugging</string>
-    <string name="row_accessibility">Accessibility service</string>
-    <string name="row_device_admin">Device administrator</string>
     <string name="row_clone_apps">Clone apps and extra users</string>
     <string name="hard_autotime">automatic time is off</string>
     <string name="hard_autozone">automatic time zone is off</string>
