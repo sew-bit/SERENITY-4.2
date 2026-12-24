@@ -71,17 +71,8 @@ object Release {
 
     enum class Strictness { GENTLE, STANDARD, STRICT }
 
-    /** Reason/phrase recorded when a release is used. */
-    data class ReleaseRecord(
-        val strictness: Strictness,
-        val minutes: Int,
-        val requestedAt: Long,
-        val reason: String?
-    )
-
     data class Config(
         val enabled: Boolean,
-        val perDay: Int,
         val perWeek: Int,
         val minutes: Int,
         val strictness: Strictness
@@ -91,10 +82,10 @@ object Release {
     const val WEEK_MS = 7 * 24 * 3_600_000L
     const val DAY_MS = 24 * 3_600_000L
 
-    /** Max 2 releases per day, max 14 per week. */
-    val PER_DAY = 2
-    val PER_WEEK = 14
+    /** At most 2 releases a day. */
+    val PER_DAY = listOf(1, 2)
 
+    val PER_WEEK = listOf(1, 2, 3, 5, 7, 10, 14)
     val MINUTES = listOf(5, 10, 15, 30, 60)
 
     /** How long the user has to wait after asking. */
@@ -110,29 +101,29 @@ object Release {
     /** Releases used in the last seven days. A time in the future counts as used. */
     fun usedInWeek(uses: List<Long>, now: Long): Int = uses.count { now - it < WEEK_MS }
 
-    /** Releases used on the given day (yyyy-MM-dd). */
-    fun usedOnDay(uses: List<Long>, now: Long, dayKey: String): Int =
-        uses.count { dayKey(it) < dayKey(now) && now - it < WEEK_MS }
+    fun usesLeft(uses: List<Long>, now: Long, perWeek: Int): Int =
+        (perWeek - usedInWeek(uses, now)).coerceAtLeast(0)
 
-    /** Key of the day for the given timestamp. */
-    fun dayKey(ms: Long): String = {
-        val cal = java.util.Calendar.getInstance()
-        cal.timeInMillis = ms
-        "%04d-%02d-%02d".format(cal.get(java.util.Calendar.YEAR),
-            cal.get(java.util.Calendar.MONTH) + 1,
-            cal.get(java.util.Calendar.DAY_OF_MONTH))
-    }
+    /** Releases used on the calendar day of [now]. */
+    fun usedOnDay(uses: List<Long>, now: Long): Int =
+        uses.count { it <= now && now - it < DAY_MS }
 
-    /** Counts releases used today and checks limits. */
-    fun canRelease(records: List<ReleaseRecord>, now: Long, cfg: Config): Boolean {
-        // Count releases today
-        val todayKey = dayKey(now)
-        val todayCount = records.count { r -> dayKey(r.requestedAt) == todayKey }
-        // Count releases this week
-        val weekCount = usedInWeek(records.map { r.requestedAt }, now)
-        // Apply limits
-        return todayCount < cfg.perDay && weekCount < cfg.perWeek
-    }
+    /** Releases still allowed today (max 2). */
+    fun usesLeftToday(uses: List<Long>, now: Long, perDay: Int): Int =
+        (perDay - usedOnDay(uses, now)).coerceAtLeast(0)
+
+    /**
+     * A release that was used, with the reason the user gave for it.
+     * The reason is stored so the user can look back at what was released
+     * and why.
+     */
+    data class ReleaseRecord(
+        val usedAt: Long,
+        val minutes: Int,
+        val reason: String?
+    )
+
+    enum class Step { TOO_EARLY, READY, LAPSED }
 
     /** Where a request stands: still waiting, ready to confirm, or too old. */
     fun step(requestedAt: Long, now: Long, s: Strictness): Step {
@@ -148,8 +139,7 @@ object Release {
     fun notLooser(old: Config, new: Config): Boolean {
         if (!new.enabled) return true
         if (!old.enabled) return false
-        return new.perDay <= old.perDay &&
-            new.perWeek <= old.perWeek &&
+        return new.perWeek <= old.perWeek &&
             new.minutes <= old.minutes &&
             new.strictness.ordinal >= old.strictness.ordinal
     }
@@ -162,33 +152,26 @@ object Release {
  * one block that cannot be dodged.
  */
 object Disarm {
-  /** Wait options in minutes: 3h, 6h, 1day, 3days. Minimum is 3 hours (180 min). */
+    /** Wait options in minutes. The shortest wait is 3 hours (180 min). */
     val WAITS_MIN = listOf(180, 360, 1440, 4320)
-    const val DEFAULT_IDX = 2 // 1440 = 24h still the default
-    const val CONFIRM_WINDOW_MS = 60 * 60_000L
-
-    /** 30-minute adjustment window after requesting to unblock. */
-    const val ADJUST_WINDOW_MS = 30 * 60_000L
+    const val DEFAULT_IDX = 2
+    /**
+     * Once the wait has passed the request stays open for this long, so the
+     * blocker can still be adjusted or the request cancelled. After that the
+     * request expires and the block stays.
+     */
+    const val CONFIRM_WINDOW_MS = 30 * 60_000L
 
     fun clamp(i: Int): Int = i.coerceIn(0, WAITS_MIN.lastIndex)
 
     fun waitMs(i: Int): Long = WAITS_MIN[clamp(i)] * 60_000L
 
-    /**
-     * Step of a disarm request: too early, ready to confirm, or expired.
-     * After the wait period ends, the user has ADJUST_WINDOW_MS to adjust/cancel,
-     * after which the request expires and the block remains.
-     */
     fun step(requestedAt: Long, now: Long, idx: Int): Release.Step {
         val elapsed = now - requestedAt
         val wait = waitMs(idx)
         return when {
             elapsed < wait -> Release.Step.TOO_EARLY
-            elapsed <= wait + CONFIRM_WINDOW_MS -> {
-              // After the wait, give ADJUST_WINDOW_MS to adjust/cancel, then expires.
-              elapsed <= wait + CONFIRM_WINDOW_MS + ADJUST_WINDOW_MS -> Release.Step.READY
-              else -> Release.Step.LAPSED
-            }
+            elapsed <= wait + CONFIRM_WINDOW_MS -> Release.Step.READY
             else -> Release.Step.LAPSED
         }
     }
