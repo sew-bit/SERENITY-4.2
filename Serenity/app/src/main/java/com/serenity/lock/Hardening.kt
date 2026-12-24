@@ -2,9 +2,11 @@ package com.serenity.lock
 
 import android.content.Context
 import android.provider.Settings
-import android.accessibilityservice.AccessibilityService
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.view.accessibility.AccessibilityManager
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.text.TextUtils
 
 /**
  * The phone settings that can be used to get round the blocker:
@@ -31,12 +33,31 @@ object Hardening {
     fun usbDebugging(c: Context): Boolean = g(c, Settings.Global.ADB_ENABLED, 0) == 1
     fun wirelessDebugging(c: Context): Boolean = g(c, ADB_WIFI, 0) == 1
 
-    /** True when the accessibility service is currently enabled. */
+    /**
+     * True when the accessibility service is currently enabled.
+     *
+     * Both ways are used: the list of the enabled services and the setting
+     * that names them. Some phones report the list late, so one of the two
+     * can be empty while the service is really on.
+     */
     fun isAccessibilityEnabled(c: Context): Boolean {
         return try {
-            val pm = c.packageManager
-            val enabled = pm.getEnabledAccessibilityServiceList(0)
-            enabled.any { it.packageName == c.packageName }
+            val am = c.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+            val listed = am.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+            ).any { it.resolveInfo?.serviceInfo?.packageName == c.packageName }
+            if (listed) return true
+            val s = Settings.Secure.getString(
+                c.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ) ?: return false
+            val ours = ComponentName(c, BlockerService::class.java)
+            val parts = TextUtils.SimpleStringSplitter(':')
+            parts.setString(s)
+            while (parts.hasNext()) {
+                if (ComponentName.unflattenFromString(parts.next()) == ours) return true
+            }
+            false
         } catch (_: Exception) {
             false
         }
@@ -46,8 +67,7 @@ object Hardening {
     fun isDeviceAdminActive(c: Context): Boolean {
         return try {
             val dpm = c.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-            val comp = ComponentName(c, c.packageName + ".AdminReceiver")
-            dpm.isAdminActive(comp)
+            dpm.isAdminActive(AdminReceiver.adminComponent(c))
         } catch (_: Exception) {
             false
         }
