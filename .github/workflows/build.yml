@@ -1,4 +1,4 @@
-name: Build APK from zip
+name: Build APK
 
 on:
   push:
@@ -11,9 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack the source zip
-        run: unzip -q Serenity-2.4.1-source.zip
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,15 +21,27 @@ jobs:
           gradle-version: 8.7
 
       - name: Unit tests
-        working-directory: source
-        run: gradle test --no-daemon
+        working-directory: Serenity
+        run: ./gradlew test --no-daemon
 
       - name: Build debug APK
-        working-directory: source
-        run: gradle assembleDebug --no-daemon
+        working-directory: Serenity
+        run: ./gradlew assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: serenity-apk
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          path: Serenity/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: serenity-source
+          path: |
+            Serenity/app/src
+            Serenity/build.gradle.kts
+            Serenity/settings.gradle.kts
+            Serenity/gradle.properties
+            Serenity/gradlew
+            Serenity/gradle/wrapper
           if-no-files-found: error

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Serenity</string>
+    <string name="acc_desc">Detects the foreground app to enforce blocked hours and to protect Serenity from being disabled.</string>
+    <string name="admin_description">Keeps the automatic date and time switched on and can lock the screen.</string>
+    <string name="admin_disable_warning">Remove the administrator only after switching the blocker off inside Serenity. Removing it while the blocker is armed leaves the app unable to protect itself.</string>
+    <string name="toast_blocked">Serenity: %1$s</string>
+    <string name="protected_msg">Protected - Serenity settings are hidden</string>
+    <string name="blocked_msg">Blocked %1$s</string>
+    <string name="until_time">until %1$s</string>
+    <string name="until_free_off">until you switch the free blocker off</string>
+    <string name="until_zone_left">for another %1$s (zone)</string>
+    <string name="exit_free">Switch the free blocker off first</string>
+
+    <!-- state -->
+    <string name="state_ok">OK</string>
+    <string name="state_missing">Missing</string>
+    <string name="state_not_running">Not running</string>
+
+    <!-- header -->
+    <string name="sub_off">Not armed</string>
+
+    <!-- state -->
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="state_locked">Locked</string>
+
+    <!-- header -->
+
+    <!-- groups -->
+    <string name="section_groups">Groups</string>
+    <string name="row_groups">App groups</string>
+    <string name="count_groups">%1$d groups</string>
+    <string name="groups_title">App groups</string>
+    <string name="groups_hint">The groups sort the home screen while the blocker is not working. Tap an app to move it.</string>
+    <string name="group_other">Other</string>
+    <string name="group_ungrouped">Not in a group</string>
+    <string name="group_new">New group</string>
+    <string name="group_new_button">+ New group</string>
+    <string name="group_new_hint">Name of the group</string>
+    <string name="group_remove">Take out of the group</string>
+
+    <!-- locked in zone -->
+    <string name="zone_title">Locked In ZONE</string>
+    <string name="zone_left">%1$s left</string>
+    <string name="zone_next">Next</string>
+    <string name="zone_lock_in">Lock in</string>
+    <string name="zone_confirm_title">Lock In ZONE?</string>
+    <string name="zone_confirm_text">Every app that is off will be closed for %1$s. You cannot undo this before the time is up.</string>
+    <string name="zone_started">Locked In ZONE for %1$s</string>
+    <string name="zone_running_toast">The zone is already locked.</string>
+    <string name="zone_scroll_hint">Scroll the wheel to set the time - it snaps to the nearest one.</string>
+    <string name="zone_min">%1$d min</string>
+    <string name="zone_hour">1 hour</string>
+    <string name="zone_day">1 day</string>
+    <string name="zone_days">%1$d days</string>
+
+    <!-- free blocker -->
+    <string name="row_free">Free blocker</string>
+    <string name="free_hint">The free blocker closes the apps that are off and has no time limit - it blocks until you switch it off.</string>
+    <string name="free_title">Block without a time limit?</string>
+    <string name="free_message">Every app that is off will be closed until you switch the free blocker off again.</string>
+    <string name="free_on">Block</string>
+    <string name="free_started">The free blocker is on</string>
+    <string name="free_off_title">Switch the free blocker off?</string>
+    <string name="free_off_message">The apps that are off can be used again.</string>
+    <string name="free_off">Switch off</string>
+    <string name="free_stopped">The free blocker is off</string>
+    <string name="free_need_armed">The blocker has to be armed first.</string>
+
+    <!-- protection -->
+    <string name="armed_hint">The blocker arms itself as soon as the setup is complete, and from then on it follows the schedule.</string>
+    <string name="toast_auto_armed">Blocker armed - it follows the schedule from now on.</string>
+
+    <!-- home screen -->
+    <string name="home_loading">Loading apps…</string>
+    <string name="home_empty_title">Nothing on the list</string>
+    <string name="home_empty_text">While Serenity is armed, the home screen only shows the apps you switched on. Pick a few in the rules and they appear here.</string>
+    <string name="empty_action">Open the settings →</string>
+
+    <!-- search -->
+    <string name="search_apps">Search apps</string>
+
+    <!-- sections -->
+    <string name="section_checklist">Checklist</string>
+    <string name="section_schedule">Schedule</string>
+    <string name="section_rules">Rules</string>
+    <string name="section_protection">Protection</string>
+    <string name="section_statistics">Statistics</string>
+    <string name="section_extra">Extra</string>
+    <string name="extra_subtitle">test, backup and exit</string>
+    <string name="checklist_all_ok">Everything is in place</string>
+
+    <!-- rows -->
+    <string name="row_accessibility">Accessibility service</string>
+    <string name="row_admin">Device administrator</string>
+    <string name="row_home">Default home app</string>
+    <string name="row_notifications">Notifications</string>
+    <string name="row_battery">Battery optimisation</string>
+    <string name="row_start">Blocked from</string>
+    <string name="row_end">Blocked until</string>
+    <string name="row_always">Apps that are on</string>
+    <string name="row_emergency">Emergency apps</string>
+    <string name="row_armed">Blocker armed</string>
+    <string name="row_zone">Locked In ZONE</string>
+    <string name="row_test">Test the blocker</string>
+    <string name="row_exit">Exit and uninstall</string>
+    <string name="row_export">Export the configuration</string>
+    <string name="row_import">Import the configuration</string>
+    <string name="row_history">History and statistics</string>
+
+    <string name="count_apps">%1$d apps</string>
+    <string name="action_now">Tap</string>
+    <string name="action_back">← Back</string>
+
+    <!-- rules -->
+    <string name="rules_title">On or off</string>
+    <string name="rules_hint">Tap the label on the right to switch an app on or off.</string>
+    <string name="rules_legend">On works at all times and stays on the home screen. Off is closed while the blocked hours run.</string>
+    <string name="rule_on">On</string>
+    <string name="rule_off">Off</string>
+    <string name="emergency_title">Apps that stay usable in an emergency</string>
+    <string name="emergency_hint">These apps stay usable while everything else is blocked.</string>
+    <string name="rules_hint_locked">A block is running: you can switch apps off, but not back on until it ends.</string>
+    <string name="rule_locked_toast">Locked - this app stays off until the block ends.</string>
+    <string name="rule_mandatory_toast">Always allowed - it cannot be switched off.</string>
+
+    <!-- exit -->
+    <string name="exit_title">Exit Serenity?</string>
+    <string name="exit_message">The blocker is switched off. The administrator rights and the accessibility service stay with the app - only uninstalling gives them back.\n\nIf Serenity is your default home app, set the normal launcher as default again first, otherwise the phone keeps opening this screen.</string>
+    <string name="exit_confirm">Exit</string>
+    <string name="exit_locked">Locked until the blocked hours are over</string>
+    <string name="exit_strict">Locked - the commitment period is running</string>
+
+
+    <!-- self test -->
+    <string name="test_title">Test the blocker</string>
+    <string name="test_accessibility">Accessibility service is switched on</string>
+    <string name="test_running">Accessibility service is actually running</string>
+    <string name="test_admin">Device administrator is active</string>
+    <string name="test_notifications">Notifications are allowed</string>
+    <string name="test_battery">Battery optimisation is ignored</string>
+    <string name="test_home">Serenity is the default home app</string>
+    <string name="test_pass">Everything is in place.</string>
+    <string name="test_fail">Something is missing - see the crosses above.</string>
+    <string name="test_restart_hint">The service is enabled but not bound. Switch it off and on again in the accessibility settings.</string>
+    <string name="close">Close</string>
+
+    <!-- guard service -->
+    <string name="guard_title">Serenity is active</string>
+    <string name="guard_text">The blocker is armed and watching.</string>
+    <string name="guard_text_blocking">Everything is closed %1$s.</string>
+    <string name="guard_channel">Blocker guard</string>
+    <string name="alert_channel">Blocker alerts</string>
+    <string name="alert_title">Serenity stopped running</string>
+    <string name="alert_text">The blocker is not running any more - the phone is not protected.</string>
+    <string name="alert_text_long">The accessibility service of Serenity was stopped by the system, so nothing is being blocked right now. Switch it back on in the accessibility settings.</string>
+
+    <!-- history -->
+    <string name="history_title">History and statistics</string>
+    <string name="history_streak">Current streak</string>
+    <string name="history_success">Success rate</string>
+    <string name="history_period">This period</string>
+    <string name="history_nights_kept">Nights kept</string>
+    <string name="history_best_streak">Best streak</string>
+    <string name="history_guarded">Guarded time</string>
+    <string name="history_chart">The last 14 nights</string>
+    <string name="history_map">The last five weeks</string>
+    <string name="history_map_hint">One square per day. The brighter it is, the longer the blocker guarded that night.</string>
+    <string name="history_used">What you used</string>
+    <string name="history_per_night">Average per night</string>
+    <string name="history_chart_hint">The bars show the minutes the blocker stayed alive during the blocked hours.</string>
+    <string name="history_empty_title">No nights yet</string>
+    <string name="history_empty_text">As soon as the blocker keeps a night, the numbers show up here.</string>
+    <string name="days_format">%1$d days</string>
+    <string name="kept_of">%1$d of %2$d nights</string>
+    <string name="percent_format">%1$d%%</string>
+    <string name="no_streak">none yet</string>
+
+    <!-- backup -->
+    <string name="export_done">The configuration was exported.</string>
+    <string name="import_done">The configuration was imported.</string>
+    <string name="import_failed">That file could not be read.</string>
+    <string name="err_write">The file could not be written.</string>
+
+    <!-- toasts -->
+    <string name="toast_armed">Blocker armed</string>
+    <string name="toast_disarmed">Blocker switched off</string>
+    <string name="warn_admin_lost">The device administrator was removed, so Serenity disarmed itself.</string>
+    <string name="missing_setup">Missing: %1$s</string>
+
+    <!-- errors -->
+    <string name="err_open_settings">Could not open the settings screen.</string>
+    <string name="err_same_time">Start and end must differ</string>
+
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- 2.4.0: weekly schedule, emergency release, locks, alerts -->
+    <string name="section_options">Options</string>
+    <string name="options_hint">Both options are off until you switch them on. While the blocker is armed their settings can only get stricter - disarm outside the blocked hours to loosen them.</string>
+    <string name="row_weekly">Weekly schedule</string>
+    <string name="row_release">Emergency release</string>
+    <string name="row_release_cfg">Release settings</string>
+    <string name="cfg_locked_toast">Locked while a block or a release is running.</string>
+    <string name="schedule_stricter_toast">Refused: while the blocker is armed the schedule can only get stricter (start earlier, end later, more days). Disarm outside the blocked hours to change it freely.</string>
+    <string name="day_mon">Monday</string>
+    <string name="day_tue">Tuesday</string>
+    <string name="day_wed">Wednesday</string>
+    <string name="day_thu">Thursday</string>
+    <string name="day_fri">Friday</string>
+    <string name="day_sat">Saturday</string>
+    <string name="day_sun">Sunday</string>
+    <string name="weekly_title">Weekly schedule</string>
+    <string name="weekly_use">Use the weekly schedule</string>
+    <string name="weekly_hint">When on, each day has its own window and the single daily window is not used. A window that ends earlier than it starts runs into the next morning.</string>
+    <string name="weekly_saved">Weekly schedule saved</string>
+    <string name="release_cfg_title">Release settings</string>
+    <string name="release_hint">An emergency release lifts a scheduled block for a short time. It never lifts a Locked-In ZONE. Frequency is releases per week, length is how long the block stays lifted, strictness is how long you wait and whether you type a phrase. Tap a value to change it.</string>
+    <string name="release_set_on">Emergency release</string>
+    <string name="release_set_freq">Frequency</string>
+    <string name="release_set_len">Length</string>
+    <string name="release_set_strict">Strictness</string>
+    <string name="release_per_week">%1$d per week</string>
+    <string name="strict_gentle">Gentle: wait 2 min</string>
+    <string name="strict_standard">Standard: wait 10 min + phrase</string>
+    <string name="strict_strict">Strict: wait 30 min + phrase</string>
+    <string name="release_cfg_saved">Release settings saved</string>
+    <string name="release_cfg_stricter_toast">Refused: while the blocker is armed the release settings can only get stricter. Disarm outside the blocked hours to loosen them.</string>
+    <string name="release_title">Emergency release</string>
+    <string name="release_ask_text">Releases left this week: %1$d of %2$d.\n\nAfter you ask you wait %3$d min, then confirm. The block is lifted for %4$d min and then comes back by itself.</string>
+    <string name="release_request">Ask</string>
+    <string name="release_requested">Requested. Come back in %1$d min to confirm.</string>
+    <string name="release_wait_text">Wait %1$s more, then come back and confirm.</string>
+    <string name="release_check">Check again</string>
+    <string name="release_cancel">Cancel request</string>
+    <string name="release_ready_text">The wait is over. Confirm within five minutes. The block is lifted for %1$d min.</string>
+    <string name="release_ready_phrase">The wait is over. Type "%2$s" to confirm within five minutes. The block is lifted for %1$d min.</string>
+    <string name="release_phrase">release</string>
+    <string name="release_now">Release now</string>
+    <string name="release_bad_phrase">The phrase does not match.</string>
+    <string name="release_started">Released for %1$d min</string>
+    <string name="release_active_text">A release is open: %1$s left. The block comes back by itself.</string>
+    <string name="release_left_short">%1$s left</string>
+    <string name="release_uses_left">%1$d left</string>
+    <string name="release_off_toast">The emergency release is off. Switch it on in the release settings.</string>
+    <string name="release_zone_toast">A Locked-In ZONE cannot be released.</string>
+    <string name="release_nothing_toast">Only a scheduled block can be released, and none is running.</string>
+    <string name="release_no_uses_toast">No releases left this week.</string>
+    <string name="release_lapsed_toast">The request ran out. Ask again.</string>
+    <string name="release_running_toast">A release is open. The blocker cannot be switched off now.</string>
+    <string name="guard_text_release">Emergency release - blocking returns in %1$s.</string>
+    <string name="clock_alert_title">Clock was changed</string>
+    <string name="clock_alert_text">The phone\'s time was edited. Serenity keeps using its own time.</string>
+    <string name="history_clock_edits">Clock edits</string>
+    <string name="history_releases">Emergency releases</string>
+
+    <!-- 2.4.0: disarm delay -->
+    <string name="row_disarm_delay">Disarm delay</string>
+    <string name="delay_30m">30 min</string>
+    <string name="delay_6h">6 hours</string>
+    <string name="delay_24h">24 hours</string>
+    <string name="delay_3d">3 days</string>
+    <string name="disarm_delay_title">How long does switching the blocker off take?</string>
+    <string name="disarm_delay_saved">Disarm delay saved</string>
+    <string name="disarm_delay_stricter_toast">Refused: while the blocker is armed the delay can only get longer. Disarm outside the blocked hours to shorten it.</string>
+    <string name="disarm_ask_text">Switching the blocker off takes %1$s. You ask now, wait, and come back to confirm within an hour. A block that starts in between ends the request.</string>
+    <string name="disarm_requested">Requested. Come back in %1$s to confirm.</string>
+    <string name="disarm_wait_text">Wait %1$s more, then come back and confirm.</string>
+    <string name="disarm_ready_text">The wait is over. Switch the blocker off now?</string>
+    <string name="disarm_now">Switch off</string>
+    <string name="disarm_lapsed_toast">The request ran out. Ask again.</string>
+
+    <!-- 2.4.1: hardening -->
+    <string name="section_hardening">Hardening</string>
+    <string name="hardening_hint">Weak spots: a manual clock, USB debugging and wireless debugging. Serenity warns you about them while it is armed.</string>
+    <string name="row_auto_time">Automatic time</string>
+    <string name="row_usb_debugging">USB debugging</string>
+    <string name="row_wireless_debugging">Wireless debugging</string>
+    <string name="row_clone_apps">Clone apps and extra users</string>
+    <string name="hard_autotime">automatic time is off</string>
+    <string name="hard_autozone">automatic time zone is off</string>
+    <string name="hard_usb">USB debugging is on</string>
+    <string name="hard_wifi">wireless debugging is on</string>
+    <string name="hardening_alert_title">Weak spot in the phone settings</string>
+    <string name="hardening_alert_text">Switch this back: %1$s. Tap to open the developer options.</string>
+    <string name="clone_title">Clone apps and extra users</string>
+    <string name="clone_text">Some phones can run a second copy of an app (called App cloner, Dual apps, Dual Messenger or Second space, depending on the phone) or a second user (Multiple users, Guest). These run in a separate space. Serenity may not see them, and a blocked app opened that way could stay open. Whether it does depends on the phone, and an app cannot detect or switch these features off.\n\nTest it once: switch the free blocker on, then open the clone of an app that is set to Off. If it closes, nothing needs to be done. If it stays open, delete the clone, and switch Multiple users and Guest off (search the phone\'s Settings for them).</string>
+
+    <!-- 2.5.0: strict night mode -->
+    <string name="row_night">Strict night mode</string>
+    <string name="night_hint">Locks the \"Blocked from / until\" schedule. Switching the lock off needs 6 hours of notice. Arm the blocker first.</string>
+    <string name="night_on_text">While this is on you cannot disarm, import, switch apps on, add emergency apps or use an emergency release on the night block.\n\nTo switch it off you ask, wait 6 hours, then confirm within 1 hour. Time with the phone switched off does not count.</string>
+    <string name="night_turn_on">Turn on</string>
+    <string name="night_started">Strict night mode is on</string>
+    <string name="night_ask_text">Strict night mode is on. Ask now to switch it off in 6 hours. You then have 1 hour to confirm. A running block still runs to its end, and the usual disarm delay still applies.</string>
+    <string name="night_request">Ask to unlock</string>
+    <string name="night_wait_text">%1$s left before strict night mode can be switched off.</string>
+    <string name="night_ready_text">The 6 hours are over. Switch strict night mode off now? This offer ends in %1$s.</string>
+    <string name="night_turn_off">Switch off</string>
+    <string name="night_stopped">Strict night mode is off</string>
+    <string name="night_unlock_in">Unlock in %1$s</string>
+    <string name="night_ready">Unlock ready</string>
+    <string name="night_wait_line">Unlock requested: %1$s left.</string>
+    <string name="night_ready_line">Unlock ready: confirm within %1$s.</string>
+    <string name="night_locked_toast">Locked by strict night mode. Switching it off takes 6 hours of notice.</string>
+    <string name="night_release_toast">Strict night mode: the night block cannot be released.</string>
+    <string name="rules_hint_night">Strict night mode is on: you can switch apps off, but not on.</string>
+
+    <!-- 2.5.0: extra blocks -->
+    <string name="section_blocks">More blocks</string>
+    <string name="row_add_block">+ Add block</string>
+    <string name="blocks_hint">Each block has its own days, times and apps. Overlapping blocks add up: an app has to be on in all of them.</string>
+    <string name="block_new_title">New block</string>
+    <string name="block_edit_title">Edit block</string>
+    <string name="block_name_hint">Name of the block</string>
+    <string name="block_default_name">Block</string>
+    <string name="block_active">Block is on</string>
+    <string name="block_hint">The days are the days on which the block starts. A block that ends earlier than it starts runs into the next morning. Apps that are off are closed while it runs.</string>
+    <string name="block_saved">Block saved</string>
+    <string name="block_invalid">Pick at least one day, and two different times.</string>
+    <string name="block_stricter_toast">Refused: while the blocker is armed a block can only get stricter. Disarm outside the blocked hours to change it freely.</string>
+    <string name="block_confirm_title">Save this block?</string>
+    <string name="block_confirm_text">The blocker is armed. Once saved, this block can only be made stricter, and removing it needs a disarm. If its time is now, it starts at once.</string>
+    <string name="block_delete">Delete</string>
+    <string name="block_no_room">Refused: with the extra blocks, every day must keep at least one free hour.</string>
+    <string name="block_delete_text">Delete the block \"%1$s\"?</string>
+</resources>
