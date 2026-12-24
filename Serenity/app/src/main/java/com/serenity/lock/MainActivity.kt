@@ -61,6 +61,8 @@ class MainActivity : Activity() {
     private lateinit var statusDot: TextView
     private lateinit var homePane: LinearLayout
     private lateinit var homeList: LinearLayout
+    private lateinit var homeSearch: View
+    private var homeQuery: String = ""
     private lateinit var settingsScroll: ScrollView
     private lateinit var settingsList: LinearLayout
     private lateinit var historyScroll: ScrollView
@@ -73,6 +75,7 @@ class MainActivity : Activity() {
 
     /** Every app of the home screen. */
     private var homeAll: List<AllowList.App> = emptyList()
+    private var homeEvery: List<AllowList.App> = emptyList()
     private var homeLoading = false
     private var homeBlocking = false
 
@@ -138,6 +141,11 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.BLACK)
         }
         root.addView(homePane, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // The search field on the home screen: it also finds the apps that
+        // are not on the home screen right now.
+        homeSearch = searchField(getString(R.string.search_apps)) { q -> renderHome(q) }
+        homePane.addView(homeSearch, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val homeScroll = ScrollView(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -399,8 +407,10 @@ class MainActivity : Activity() {
 
         Thread {
             val apps = AllowList.homeList(this, blocking)
+            val every = AllowList.allApps(this)
             ui.post {
                 homeAll = apps
+                homeEvery = every
                 homeLoading = false
                 renderHome()
             }
@@ -413,10 +423,45 @@ class MainActivity : Activity() {
      * While the blocker is working, only the apps that are on are listed.
      * When it is not, the whole list shows up - sorted into the groups the
      * user made.
+     *
+     * A search also finds the apps that are not on the home screen right now
+     * (while the blocker works, the apps that are off are hidden).
      */
-    private fun renderHome() {
+    private fun renderHome(query: String = homeQuery) {
+        homeQuery = query
         if (homeLoading) return
         homeList.removeAllViews()
+
+        // If the blocker is active, show all home apps — search is only when
+        // the blocker is off, so the user can pick which apps to unblock.
+        if (homeBlocking) {
+            for (a in homeAll) homeList.addView(appRow(a))
+            return
+        }
+
+        // A search also finds the apps that are not on the home screen right now
+        // (while the blocker works, the apps that are off are hidden).
+        if (query.isNotBlank()) {
+            val q = query.trim().lowercase()
+            val shown = homeAll.filter { it.label.lowercase().contains(q) }
+            val hidden = extraMatches(q)
+            if (shown.isEmpty() && hidden.isEmpty()) {
+                homeList.addView(
+                    emptyState(
+                        getString(R.string.home_empty_title),
+                        getString(R.string.home_search_none, query)
+                    ) { goSettings() }
+                )
+                return
+            }
+            for (a in shown) homeList.addView(appRow(a))
+            if (hidden.isNotEmpty()) {
+                homeList.addView(groupHeader(getString(R.string.home_search_other), hidden.size))
+                for (a in hidden) homeList.addView(appRow(a))
+            }
+            return
+        }
+
         if (homeAll.isEmpty()) {
             homeList.addView(
                 emptyState(
@@ -424,11 +469,6 @@ class MainActivity : Activity() {
                     getString(R.string.home_empty_text)
                 ) { goSettings() }
             )
-            return
-        }
-
-        if (homeBlocking) {
-            for (a in homeAll) homeList.addView(appRow(a))
             return
         }
 
@@ -446,6 +486,18 @@ class MainActivity : Activity() {
             homeList.addView(groupHeader(getString(R.string.group_other), rest.size))
             for (a in rest) homeList.addView(appRow(a))
         }
+    }
+
+    /**
+     * The apps that match the search but are not on the home screen right now.
+     * While the blocker works these are the apps that are off.
+     */
+    private fun extraMatches(q: String): List<AllowList.App> {
+        if (!homeBlocking) return emptyList()
+        val on = AllowList.alwaysAllowed(this)
+        val shown = homeAll.map { it.pkg }.toHashSet()
+        return homeEvery.filter { it.pkg !in on && it.pkg !in shown }
+            .filter { it.label.lowercase().contains(q) }
     }
 
     /** The name of a group above its apps. */
@@ -1064,7 +1116,7 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------ disarm
 
     private fun disarmLabel(idx: Int): String = getString(
-        intArrayOf(R.string.delay_30m, R.string.delay_6h, R.string.delay_24h, R.string.delay_3d)[Disarm.clamp(idx)]
+        intArrayOf(R.string.delay_3h, R.string.delay_6h, R.string.delay_24h, R.string.delay_3d)[Disarm.clamp(idx)]
     )
 
     /** How long switching the blocker off takes. While armed it can only get longer. */
@@ -1301,6 +1353,7 @@ class MainActivity : Activity() {
         val cur = Prefs.releaseConfig(this)
         var enabled = cur.enabled
         var perIdx = Release.PER_WEEK.indexOf(cur.perWeek).coerceAtLeast(0)
+        var perDayIdx = Release.PER_DAY.indexOf(Prefs.releasePerDay(this)).coerceAtLeast(0)
         var minIdx = Release.MINUTES.indexOf(cur.minutes).coerceAtLeast(0)
         var strict = cur.strictness.ordinal
         val strictLabels = intArrayOf(R.string.strict_gentle, R.string.strict_standard, R.string.strict_strict)
@@ -1346,6 +1399,11 @@ class MainActivity : Activity() {
             { white }
         ) { perIdx = (perIdx + 1) % Release.PER_WEEK.size }
         setting(
+            getString(R.string.release_set_per_day),
+            { getString(R.string.release_per_day, Release.PER_DAY[perDayIdx]) },
+            { white }
+        ) { perDayIdx = (perDayIdx + 1) % Release.PER_DAY.size }
+        setting(
             getString(R.string.release_set_len),
             { getString(R.string.zone_min, Release.MINUTES[minIdx]) },
             { white }
@@ -1367,6 +1425,7 @@ class MainActivity : Activity() {
                     Release.Strictness.values()[strict]
                 )
                 if (Prefs.trySetReleaseConfig(this, n)) {
+                    Prefs.setReleasePerDay(this, Release.PER_DAY[perDayIdx])
                     toast(getString(R.string.release_cfg_saved))
                 } else {
                     toast(getString(R.string.release_cfg_stricter_toast))
@@ -1398,15 +1457,38 @@ class MainActivity : Activity() {
         }
 
         if (Prefs.releaseRequestAt(this) == 0L) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.release_title)
-                .setMessage(
+            val reason = EditText(this).apply {
+                hint = getString(R.string.release_reason_hint)
+                setTextColor(white)
+                setHintTextColor(grey)
+                setSingleLine(true)
+            }
+            val askBox = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(48, 16, 48, 0)
+            }
+            askBox.addView(
+                hintText(
                     getString(
                         R.string.release_ask_text,
                         Prefs.releaseUsesLeft(this), cfg.perWeek, wait, cfg.minutes
                     )
                 )
+            )
+            askBox.addView(
+                hintText(
+                    getString(
+                        R.string.release_ask_today,
+                        Prefs.releaseUsesLeftToday(this), Prefs.releasePerDay(this)
+                    )
+                )
+            )
+            askBox.addView(reason)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.release_title)
+                .setView(askBox)
                 .setPositiveButton(R.string.release_request) { _, _ ->
+                    Prefs.setReleaseRequestReason(this, reason.text.toString())
                     when (Prefs.requestRelease(this)) {
                         Prefs.ReleaseStart.OK -> {
                             toast(getString(R.string.release_requested, wait))
@@ -1415,6 +1497,7 @@ class MainActivity : Activity() {
                         Prefs.ReleaseStart.ZONE -> toast(getString(R.string.release_zone_toast))
                         Prefs.ReleaseStart.NIGHT -> toast(getString(R.string.night_release_toast))
                         Prefs.ReleaseStart.NO_USES -> toast(getString(R.string.release_no_uses_toast))
+                        Prefs.ReleaseStart.NO_USES_TODAY -> toast(getString(R.string.release_no_uses_today_toast))
                         Prefs.ReleaseStart.ACTIVE -> toast(getString(R.string.release_running_toast))
                         Prefs.ReleaseStart.DISABLED -> toast(getString(R.string.release_off_toast))
                         Prefs.ReleaseStart.NOTHING -> toast(getString(R.string.release_nothing_toast))
@@ -1475,6 +1558,7 @@ class MainActivity : Activity() {
                     }
                     Prefs.ReleaseConfirm.LAPSED -> toast(getString(R.string.release_lapsed_toast))
                     Prefs.ReleaseConfirm.NO_USES -> toast(getString(R.string.release_no_uses_toast))
+                    Prefs.ReleaseConfirm.NO_USES_TODAY -> toast(getString(R.string.release_no_uses_today_toast))
                     Prefs.ReleaseConfirm.NOTHING -> toast(getString(R.string.release_nothing_toast))
                     Prefs.ReleaseConfirm.NIGHT -> toast(getString(R.string.night_release_toast))
                     else -> toast(getString(R.string.release_lapsed_toast))
@@ -1882,13 +1966,9 @@ class MainActivity : Activity() {
     /** Hides the rows that do not match the search. */
     private fun filterRows(rows: List<Pair<View, String>>, query: String) {
         val q = query.trim().lowercase()
-        val allowed = if (running) on else Set<String>()
         for ((view, label) in rows) {
-            val pkg = label.split('\n').lastOrNull() ?: ""
             view.visibility = if (q.isEmpty() || label.lowercase().contains(q)) {
                 View.VISIBLE
-            } else if (running && pkg !in allowed) {
-                View.GONE
             } else {
                 View.GONE
             }

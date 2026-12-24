@@ -718,10 +718,44 @@ object Prefs {
     fun releaseUsesLeft(c: Context): Int =
         Release.usesLeft(releaseUses(c), TrustedClock.now(c), releaseConfig(c).perWeek)
 
+    /** How many releases a day are allowed (max 2). */
+    fun releasePerDay(c: Context): Int =
+        sp(c).getInt("relPerDay", Release.PER_DAY.last()).coerceIn(1, Release.PER_DAY.last())
+
+    /** Saves how many releases a day are allowed (max 2). */
+    fun setReleasePerDay(c: Context, perDay: Int) {
+        sp(c).edit().putInt("relPerDay", perDay.coerceIn(1, Release.PER_DAY.last())).apply()
+    }
+
+    /** Releases still allowed today. */
+    fun releaseUsesLeftToday(c: Context): Int =
+        Release.usesLeftToday(releaseUses(c), TrustedClock.now(c), releasePerDay(c))
+
+    /**
+     * The reason given for each release that was used, oldest first.
+     * Stored as one "time|minutes|reason" line per release.
+     */
+    fun releaseRecords(c: Context): List<Release.ReleaseRecord> =
+        (sp(c).getString("relReasonLog", "") ?: "").split("\n").mapNotNull { line ->
+            val parts = line.split('|', limit = 3)
+            if (parts.size < 3) return@mapNotNull null
+            val t = parts[0].toLongOrNull() ?: return@mapNotNull null
+            val m = parts[1].toIntOrNull() ?: 0
+            Release.ReleaseRecord(t, m, parts[2].takeIf { it.isNotBlank() })
+        }
+
+    /** The reason for the release that is being asked for right now. */
+    fun releaseRequestReason(c: Context): String =
+        sp(c).getString("relReqReason", "") ?: ""
+
+    fun setReleaseRequestReason(c: Context, reason: String) {
+        sp(c).edit().putString("relReqReason", reason).apply()
+    }
+
     fun releaseRequestAt(c: Context): Long = sp(c).getLong("relReqAt", 0L)
 
     fun cancelReleaseRequest(c: Context) {
-        sp(c).edit().remove("relReqAt").apply()
+        sp(c).edit().remove("relReqAt").remove("relReqReason").apply()
     }
 
     /** Milliseconds still to wait before the request can be confirmed. */
@@ -731,7 +765,7 @@ object Prefs {
         return (Release.waitMs(releaseConfig(c).strictness) - (TrustedClock.now(c) - at)).coerceAtLeast(0L)
     }
 
-    enum class ReleaseStart { OK, DISABLED, ACTIVE, ZONE, NIGHT, NOTHING, NO_USES }
+    enum class ReleaseStart { OK, DISABLED, ACTIVE, ZONE, NIGHT, NOTHING, NO_USES, NO_USES_TODAY }
 
     /** Asks for a release. Only a scheduled block can be released. */
     fun requestRelease(c: Context): ReleaseStart {
@@ -744,11 +778,12 @@ object Prefs {
         }
         if (nightGuards(c)) return ReleaseStart.NIGHT
         if (releaseUsesLeft(c) <= 0) return ReleaseStart.NO_USES
+        if (releaseUsesLeftToday(c) <= 0) return ReleaseStart.NO_USES_TODAY
         sp(c).edit().putLong("relReqAt", TrustedClock.now(c)).apply()
         return ReleaseStart.OK
     }
 
-    enum class ReleaseConfirm { OK, NO_REQUEST, TOO_EARLY, LAPSED, NIGHT, NOTHING, NO_USES }
+    enum class ReleaseConfirm { OK, NO_REQUEST, TOO_EARLY, LAPSED, NIGHT, NOTHING, NO_USES, NO_USES_TODAY }
 
     /** Confirms a request that waited long enough and opens the release. */
     fun confirmRelease(c: Context): ReleaseConfirm {
@@ -769,10 +804,21 @@ object Prefs {
         }
         val uses = releaseUses(c).filter { now - it < Release.WEEK_MS }
         if (cfg.perWeek - uses.size <= 0) { cancelReleaseRequest(c); return ReleaseConfirm.NO_USES }
+        // The daily limit is checked again here: the request may have waited
+        // over midnight, so yesterday's releases may have run out.
+        if (releaseUsesLeftToday(c) <= 0) { cancelReleaseRequest(c); return ReleaseConfirm.NO_USES_TODAY }
+        // Keep the reason with the release, so it can be looked up later.
+        val reason = releaseRequestReason(c).trim()
+        val log = (releaseRecords(c) + Release.ReleaseRecord(now, cfg.minutes, reason.takeIf { it.isNotEmpty() }))
+            .joinToString("\n") { r ->
+                listOf(r.usedAt.toString(), r.minutes.toString(), r.reason ?: "").joinToString("|")
+            }
         sp(c).edit()
             .putLong("relUntil", now + cfg.minutes * 60_000L)
             .putString("relUses", (uses + now).joinToString(","))
+            .putString("relReasonLog", log)
             .remove("relReqAt")
+            .remove("relReqReason")
             .apply()
         bumpTotal(c, "releases")
         return ReleaseConfirm.OK
