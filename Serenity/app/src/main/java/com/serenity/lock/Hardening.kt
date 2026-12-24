@@ -32,10 +32,10 @@ object Hardening {
     fun wirelessDebugging(c: Context): Boolean = g(c, ADB_WIFI, 0) == 1
 
     /** True when the accessibility service is currently enabled. */
-    fun isAccessibilityEnabled(c: Context): Boolean = {
-        try {
+    fun isAccessibilityEnabled(c: Context): Boolean {
+        return try {
             val pm = c.packageManager
-            val enabled = pm.getEnabled accessibilityServiceList()
+            val enabled = pm.getEnabledAccessibilityServiceList(0)
             enabled.any { it.packageName == c.packageName }
         } catch (_: Exception) {
             false
@@ -43,8 +43,8 @@ object Hardening {
     }
 
     /** True when the device admin is currently active. */
-    fun isDeviceAdminActive(c: Context): Boolean = {
-        try {
+    fun isDeviceAdminActive(c: Context): Boolean {
+        return try {
             val dpm = c.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
             val comp = ComponentName(c, c.packageName + ".AdminReceiver")
             dpm.isAdminActive(comp)
