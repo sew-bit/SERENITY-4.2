@@ -1882,9 +1882,13 @@ class MainActivity : Activity() {
     /** Hides the rows that do not match the search. */
     private fun filterRows(rows: List<Pair<View, String>>, query: String) {
         val q = query.trim().lowercase()
+        val allowed = if (running) on else Set<String>()
         for ((view, label) in rows) {
+            val pkg = label.split('\n').lastOrNull() ?: ""
             view.visibility = if (q.isEmpty() || label.lowercase().contains(q)) {
                 View.VISIBLE
+            } else if (running && pkg !in allowed) {
+                View.GONE
             } else {
                 View.GONE
             }
